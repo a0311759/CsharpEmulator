@@ -1,0 +1,505 @@
+
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C# Online Compiler Documentation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body class="doc">
+<header class="top">
+  <h1>C# Online Compiler</h1>
+  <nav><a href="index.html">Compiler</a><a href="documentation.html" aria-current="page">Documentation</a></nav>
+  <a class="btn" href="index.html">Open the compiler</a>
+</header>
+<main>
+<h2 id="overview">How this works</h2>
+<p>This site translates C# to JavaScript inside your browser, runs it in a background worker and prints the result in a console. Nothing is uploaded. Classes, interfaces, inheritance, generics, properties, LINQ, pattern matching, records and exceptions are real and work, but this is a re-implementation and not the .NET compiler: some library parts and language features are missing, and they are listed below.</p>
+<p>The page has a <a href="#tutorial">C# tutorial</a> whose examples you can paste into the compiler (the output below each example was produced by this compiler), a <a href="#library">library reference</a> of what is and is not available, then <a href="#unsupported">differences</a>, <a href="#limits">limits</a>, <a href="#errors">errors</a> and <a href="#files">files</a>.</p>
+<ul class="toc">
+  <li><a href="#using">Using the page</a></li><li><a href="#tutorial">Tutorial</a></li><li><a href="#library">Library reference</a></li>
+  <li><a href="#unsupported">Differences</a></li><li><a href="#limits">Limits</a></li><li><a href="#errors">Errors</a></li><li><a href="#files">Files</a></li>
+</ul>
+
+<h2 id="using">Using the page</h2>
+<ul>
+<li>Choose an example or write code, then press <b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <b>Stop</b> cancels a program that never ends.</li>
+<li>When the program calls <code>Console.ReadLine()</code> or <code>Console.Read()</code>, an input line appears in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) ends the input, after which <code>ReadLine</code> returns <code>null</code>.</li>
+<li><b>Open .cs</b>, <b>Download Program.cs</b> and <b>Download output</b> move code and results in and out. Your code is kept in the browser tab (session storage) and comes back if the tab reloads; it is cleared when the tab is closed.</li>
+<li>Write one file. You may use top-level statements or a <code>static void Main</code> (or <code>static int Main</code>, whose result becomes the exit code). The usual namespaces (<code>System</code>, <code>System.Collections.Generic</code>, <code>System.Linq</code>, <code>System.Text</code>...) are always available, so <code>using</code> lines are optional.</li>
+</ul>
+<p class="note">A browser cannot pause a running program. After each line you send, the program restarts from the top and your earlier answers are replayed. Output is limited to 400 KB per run. A program that prints the time or unseeded random numbers may print something different on each replay, so give <code>Random</code> a seed when you read input.</p>
+
+<h2 id="tutorial">C# tutorial</h2>
+<p>Each example is a complete program. Copy it into the editor and press Run.</p>
+<h3 id="t-hello">1. Hello, World</h3>
+<p>A C# program starts at <code>Main</code>. In modern C# you may also write <b>top-level statements</b>: statements placed directly in the file, with no class. Both forms work here.</p>
+<pre class="ex"><code>using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(&quot;Hello, World!&quot;);
+    }
+}
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Hello, World!
+</code></pre>
+<pre class="ex"><code>Console.WriteLine(&quot;Top-level statements need no class.&quot;);
+Console.Write(&quot;No newline, &quot;);
+Console.WriteLine(&quot;then a newline.&quot;);
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Top-level statements need no class.
+No newline, then a newline.
+</code></pre>
+
+<h3 id="t-types">2. Variables and types</h3>
+<p><code>var</code> lets the compiler infer the type. Dividing two <code>int</code> values drops the fraction. Integers wrap around on overflow (unchecked), like normal C#.</p>
+<table><tr><th>Type</th><th>Holds</th></tr>
+<tr><td><code>int</code>, <code>uint</code>, <code>short</code>, <code>byte</code>, <code>sbyte</code>, <code>ushort</code></td><td>whole numbers, exact 32-bit (or smaller) wrap-around</td></tr>
+<tr><td><code>long</code>, <code>ulong</code></td><td>64-bit whole numbers, exact (stored as BigInt)</td></tr>
+<tr><td><code>double</code>, <code>float</code></td><td>decimal numbers (<code>float</code> is rounded to 32 bits)</td></tr>
+<tr><td><code>decimal</code></td><td>approximated with a double (about 15 digits), see <a href="#limits">Limits</a></td></tr>
+<tr><td><code>char</code>, <code>string</code>, <code>bool</code></td><td>character, text, <code>true</code>/<code>false</code></td></tr>
+<tr><td><code>int?</code>, <code>double?</code> ...</td><td>nullable values: <code>HasValue</code>, <code>Value</code>, <code>??</code>, <code>?.</code></td></tr></table>
+<pre class="ex"><code>int age = 21;
+double pi = 3.14159;
+var name = &quot;Ada&quot;;
+char c = &#x27;A&#x27;;
+bool ok = age &gt; 18;
+long big = 1L &lt;&lt; 40;
+Console.WriteLine($&quot;{name} is {age}, pi={pi}, c={c}, ok={ok}, big={big}&quot;);
+Console.WriteLine(7 / 2 + &quot; &quot; + 7 / 2.0 + &quot; &quot; + 7 % 3);
+int max = int.MaxValue; max++;
+Console.WriteLine(max);
+int? maybe = null;
+Console.WriteLine(maybe ?? -1);
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Ada is 21, pi=3.14159, c=A, ok=True, big=1099511627776
+3 3.5 1
+-2147483648
+-1
+</code></pre>
+
+<h3 id="t-input">3. Reading input</h3>
+<p><code>Console.ReadLine()</code> returns one line (or <code>null</code> at the end of input). <code>Console.Read()</code> returns one character code. When the program waits, an input line appears in the console.</p>
+<pre class="ex"><code>Console.Write(&quot;Name: &quot;);
+string name = Console.ReadLine();
+Console.Write(&quot;Two numbers: &quot;);
+var p = Console.ReadLine().Split(&#x27; &#x27;);
+int a = int.Parse(p[0]), b = int.Parse(p[1]);
+Console.WriteLine($&quot;Hello {name}, {a} + {b} = {a + b}&quot;);
+</code></pre>
+<p class="lbl">Output (input: <code>Sam ⏎ 3 4 ⏎ </code>):</p>
+<pre class="out"><code>Name: Two numbers: Hello Sam, 3 + 4 = 7
+</code></pre>
+
+<h3 id="t-control">4. Decisions and loops</h3>
+<pre class="ex"><code>for (int i = 1; i &lt;= 15; i++)
+{
+    if (i % 15 == 0) Console.WriteLine(&quot;FizzBuzz&quot;);
+    else if (i % 3 == 0) Console.WriteLine(&quot;Fizz&quot;);
+    else if (i % 5 == 0) Console.WriteLine(&quot;Buzz&quot;);
+    else Console.WriteLine(i);
+}
+int n = 0;
+while (n &lt; 3) n++;
+foreach (char ch in &quot;abc&quot;) Console.Write(ch + &quot;-&quot;);
+Console.WriteLine();
+string day = &quot;Sat&quot;;
+switch (day)
+{
+    case &quot;Sat&quot;:
+    case &quot;Sun&quot;: Console.WriteLine(&quot;weekend&quot;); break;
+    default: Console.WriteLine(&quot;weekday&quot;); break;
+}
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+a-b-c-
+weekend
+</code></pre>
+
+<h3 id="t-methods">5. Methods</h3>
+<p>Methods can have default values, named arguments, <code>params</code>, <code>ref</code>/<code>out</code>, expression bodies and local functions, and may be generic.</p>
+<pre class="ex"><code>static int Square(int x) =&gt; x * x;
+static string Greet(string who, string greeting = &quot;Hello&quot;) =&gt; $&quot;{greeting}, {who}!&quot;;
+static int Sum(params int[] xs) { int t = 0; foreach (var x in xs) t += x; return t; }
+static void Swap(ref int a, ref int b) { int t = a; a = b; b = t; }
+static bool TryHalf(int n, out int half) { half = n / 2; return n % 2 == 0; }
+static T First&lt;T&gt;(T a, T b) =&gt; a;
+
+Console.WriteLine(Square(7));
+Console.WriteLine(Greet(&quot;Ada&quot;) + &quot; &quot; + Greet(greeting: &quot;Hi&quot;, who: &quot;Bob&quot;));
+Console.WriteLine(Sum(1, 2, 3, 4));
+int x = 1, y = 2; Swap(ref x, ref y); Console.WriteLine($&quot;{x} {y}&quot;);
+if (TryHalf(10, out int h)) Console.WriteLine(h);
+Console.WriteLine(First(3, 9) + &quot; &quot; + First(&quot;pear&quot;, &quot;apple&quot;));
+int Twice(int v) =&gt; v * 2;      // local function
+Console.WriteLine(Twice(21));
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>49
+Hello, Ada! Hi, Bob!
+10
+2 1
+5
+3 pear
+42
+</code></pre>
+
+<h3 id="t-arrays">6. Arrays, lists and dictionaries</h3>
+<pre class="ex"><code>int[] a = { 5, 3, 8, 1 };
+Array.Sort(a);
+Console.WriteLine(string.Join(&quot;, &quot;, a) + &quot; length=&quot; + a.Length);
+int[,] grid = new int[2, 3];
+grid[1, 2] = 7;
+Console.WriteLine(grid[1, 2] + &quot; rows=&quot; + grid.GetLength(0));
+int[][] jag = { new[] { 1 }, new[] { 2, 3 } };
+Console.WriteLine(jag[1][1]);
+Console.WriteLine(a[^1] + &quot; &quot; + string.Join(&quot;,&quot;, a[1..3]));
+
+var list = new List&lt;string&gt; { &quot;pear&quot;, &quot;apple&quot; };
+list.Add(&quot;fig&quot;); list.Sort();
+Console.WriteLine(string.Join(&quot; &quot;, list) + &quot; count=&quot; + list.Count);
+
+var ages = new Dictionary&lt;string, int&gt; { [&quot;Ann&quot;] = 30, [&quot;Bob&quot;] = 25 };
+ages[&quot;Cy&quot;] = 41;
+foreach (var kv in ages) Console.WriteLine($&quot;{kv.Key} -&gt; {kv.Value}&quot;);
+Console.WriteLine(ages.ContainsKey(&quot;Bob&quot;) + &quot; &quot; + ages.TryGetValue(&quot;Zed&quot;, out int z) + &quot; &quot; + z);
+
+var set = new HashSet&lt;int&gt; { 1, 2, 2, 3 };
+var q = new Queue&lt;int&gt;(); q.Enqueue(1); q.Enqueue(2);
+var st = new Stack&lt;int&gt;(); st.Push(1); st.Push(2);
+Console.WriteLine(set.Count + &quot; &quot; + q.Dequeue() + &quot; &quot; + st.Pop());
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>1, 3, 5, 8 length=4
+7 rows=2
+3
+8 3,5
+apple fig pear count=3
+Ann -&gt; 30
+Bob -&gt; 25
+Cy -&gt; 41
+True False 0
+3 1 2
+</code></pre>
+
+<h3 id="t-strings">7. Strings and formatting</h3>
+<pre class="ex"><code>string s = &quot;  Hello, World  &quot;;
+Console.WriteLine(s.Trim().ToUpper() + &quot;|&quot; + s.Length + &quot;|&quot; + s.Trim().Substring(7));
+Console.WriteLine(&quot;a,b,c&quot;.Split(&#x27;,&#x27;).Length + &quot; &quot; + &quot;banana&quot;.IndexOf(&quot;nan&quot;) + &quot; &quot; + &quot;banana&quot;.Replace(&quot;a&quot;, &quot;o&quot;));
+Console.WriteLine(string.Join(&quot;-&quot;, &quot;x y z&quot;.Split(&#x27; &#x27;)) + &quot; &quot; + &quot;abc&quot;.PadLeft(6, &#x27;*&#x27;) + &quot; &quot; + &quot;abc&quot;.Contains(&quot;bc&quot;));
+var sb = new System.Text.StringBuilder();
+for (int i = 0; i &lt; 3; i++) sb.Append(i).Append(&#x27;,&#x27;);
+Console.WriteLine(sb.ToString());
+double v = 1234.5678;
+Console.WriteLine($&quot;{v:F2} {v:N1} {v:E2} {0.256:P1} {255:X} {42:D5} {3.0}&quot;);
+Console.WriteLine($&quot;[{&quot;left&quot;,-8}] [{&quot;right&quot;,8}] [{7,3}]&quot;);
+Console.WriteLine(string.Format(&quot;{0} + {1} = {2}&quot;, 1, 2, 3));
+Console.WriteLine($&quot;{1234567.891:#,##0.00} {5:000}&quot;);
+string raw = &quot;&quot;&quot;
+    raw text &quot;with quotes&quot;
+    &quot;&quot;&quot;;
+Console.WriteLine(raw);
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>HELLO, WORLD|16|World
+3 2 bonono
+x-y-z ***abc True
+0,1,2,
+1234.57 1,234.6 1.23E+003 25.6% FF 00042 3
+[left    ] [   right] [  7]
+1 + 2 = 3
+1,234,567.89 005
+raw text &quot;with quotes&quot;
+</code></pre>
+
+<h3 id="t-oop">8. Classes, interfaces and inheritance</h3>
+<p>Classes have fields, properties (including auto-properties), constructors, static members, and <code>abstract</code>/<code>virtual</code>/<code>override</code> methods. <code>struct</code> values are copied on assignment. <code>record</code> types give you value equality and a readable <code>ToString</code>.</p>
+<pre class="ex"><code>interface IShape { double Area(); }
+
+abstract class Shape : IShape
+{
+    public string Name { get; }
+    protected Shape(string name) { Name = name; }
+    public abstract double Area();
+    public override string ToString() =&gt; $&quot;{Name}: {Area():F2}&quot;;
+}
+
+class Circle : Shape
+{
+    private readonly double r;
+    public Circle(double r) : base(&quot;Circle&quot;) { this.r = r; }
+    public override double Area() =&gt; Math.PI * r * r;
+}
+
+class Square : Shape
+{
+    public double Side { get; set; }
+    public Square(double s) : base(&quot;Square&quot;) { Side = s; }
+    public override double Area() =&gt; Side * Side;
+}
+
+struct Point { public int X, Y; public Point(int x, int y) { X = x; Y = y; } }
+record Person(string Name, int Age);
+
+class Program
+{
+    static int count;
+    static void Main()
+    {
+        Shape[] shapes = { new Circle(1), new Square(2) };
+        foreach (var s in shapes) { Console.WriteLine(s); count++; }
+        Point p = new Point(1, 2), q = p; q.X = 99;
+        Console.WriteLine(p.X + &quot; &quot; + q.X + &quot; count=&quot; + count);
+        var a = new Person(&quot;Ann&quot;, 30);
+        var b = a with { Age = 31 };
+        Console.WriteLine(a + &quot; &quot; + b + &quot; &quot; + (a == new Person(&quot;Ann&quot;, 30)));
+    }
+}
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Circle: 3.14
+Square: 4.00
+1 99 count=2
+Person { Name = Ann, Age = 30 } Person { Name = Ann, Age = 31 } True
+</code></pre>
+
+<h3 id="t-generics">9. Generics, indexers and operators</h3>
+<pre class="ex"><code>class Box&lt;T&gt;
+{
+    private readonly List&lt;T&gt; items = new();
+    public void Add(T x) =&gt; items.Add(x);
+    public T this[int i] =&gt; items[i];
+    public int Count =&gt; items.Count;
+}
+
+struct Money
+{
+    public decimal Amount;
+    public Money(decimal a) { Amount = a; }
+    public static Money operator +(Money a, Money b) =&gt; new Money(a.Amount + b.Amount);
+    public override string ToString() =&gt; $&quot;${Amount}&quot;;
+}
+
+class Program
+{
+    static void Main()
+    {
+        var b = new Box&lt;string&gt;(); b.Add(&quot;x&quot;); b.Add(&quot;y&quot;);
+        Console.WriteLine(b[1] + b.Count);
+        Console.WriteLine(new Money(2.5m) + new Money(4m));
+    }
+}
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>y2
+$6.5
+</code></pre>
+
+<h3 id="t-linq">10. LINQ</h3>
+<p>The common query methods work on arrays, lists, dictionaries, sets, strings and <code>yield</code> sequences. Queries run immediately (eagerly) for arrays and lists. Simple query syntax (<code>from ... where ... select</code>) also works.</p>
+<pre class="ex"><code>var nums = Enumerable.Range(1, 10);
+Console.WriteLine(string.Join(&quot; &quot;, nums.Where(n =&gt; n % 2 == 0).Select(n =&gt; n * n)));
+Console.WriteLine(nums.Sum() + &quot; &quot; + nums.Average() + &quot; &quot; + nums.Max() + &quot; &quot; + nums.Count(n =&gt; n &gt; 5));
+var words = new[] { &quot;pear&quot;, &quot;fig&quot;, &quot;apple&quot;, &quot;kiwi&quot; };
+Console.WriteLine(string.Join(&quot;,&quot;, words.OrderBy(w =&gt; w.Length).ThenBy(w =&gt; w)));
+foreach (var g in words.GroupBy(w =&gt; w.Length))
+    Console.WriteLine($&quot;{g.Key}: {string.Join(&quot;/&quot;, g)}&quot;);
+Console.WriteLine(words.Any(w =&gt; w.StartsWith(&quot;a&quot;)) + &quot; &quot; + words.First() + &quot; &quot; + words.Skip(1).Take(2).Count());
+var anon = words.Select(w =&gt; new { w, Len = w.Length }).Where(x =&gt; x.Len &gt; 3);
+foreach (var x in anon) Console.WriteLine(x);
+var q = from w in words where w.Length == 4 orderby w select w.ToUpper();
+Console.WriteLine(string.Join(&quot; &quot;, q));
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>4 16 36 64 100
+55 5.5 10 5
+fig,kiwi,pear,apple
+4: pear/kiwi
+3: fig
+5: apple
+True pear 2
+{ w = pear, Len = 4 }
+{ w = apple, Len = 5 }
+{ w = kiwi, Len = 4 }
+KIWI PEAR
+</code></pre>
+
+<h3 id="t-patterns">11. Pattern matching, tuples and records</h3>
+<pre class="ex"><code>static string Describe(object o) =&gt; o switch
+{
+    int n when n &lt; 0 =&gt; &quot;negative&quot;,
+    int n =&gt; $&quot;int {n}&quot;,
+    string { Length: &gt; 3 } s =&gt; $&quot;long string {s}&quot;,
+    string s =&gt; $&quot;string {s}&quot;,
+    null =&gt; &quot;null&quot;,
+    _ =&gt; &quot;other&quot;
+};
+foreach (object o in new object[] { -1, 5, &quot;hi&quot;, &quot;hello&quot;, null, 2.5 }) Console.WriteLine(Describe(o));
+var (min, max) = (3, 9);
+(int, string) pair = (1, &quot;one&quot;);
+Console.WriteLine($&quot;{min} {max} {pair.Item2}&quot;);
+object x = 42;
+if (x is int i &amp;&amp; i &gt; 40) Console.WriteLine(&quot;big &quot; + i);
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>negative
+int 5
+string hi
+long string hello
+null
+other
+3 9 one
+big 42
+</code></pre>
+
+<h3 id="t-exc">12. Exceptions</h3>
+<p>Standard exception types exist and you can define your own. An exception that is never caught prints <code>Unhandled exception. System.X: message</code> in red and the program ends with exit code 134.</p>
+<pre class="ex"><code>class InsufficientFunds : Exception
+{
+    public InsufficientFunds(string m) : base(m) { }
+}
+
+class Program
+{
+    static void Main()
+    {
+        try
+        {
+            int[] a = new int[2];
+            Console.WriteLine(a[5]);
+        }
+        catch (IndexOutOfRangeException e) { Console.WriteLine(&quot;Caught: &quot; + e.Message); }
+        try { int z = 0; Console.WriteLine(10 / z); }
+        catch (DivideByZeroException) { Console.WriteLine(&quot;div by zero&quot;); }
+        try { int.Parse(&quot;abc&quot;); }
+        catch (FormatException e) { Console.WriteLine(e.Message); }
+        try { throw new InsufficientFunds(&quot;need more&quot;); }
+        catch (Exception e) when (e is InsufficientFunds) { Console.WriteLine(&quot;custom: &quot; + e.Message); }
+        finally { Console.WriteLine(&quot;finally runs&quot;); }
+    }
+}
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Caught: Index was outside the bounds of the array.
+div by zero
+The input string &#x27;abc&#x27; was not in a correct format.
+custom: need more
+finally runs
+</code></pre>
+
+<h3 id="t-iter">13. Iterators, delegates and lambdas</h3>
+<pre class="ex"><code>static IEnumerable&lt;int&gt; Evens(int max)
+{
+    for (int i = 0; i &lt;= max; i += 2) yield return i;
+}
+Console.WriteLine(string.Join(&quot; &quot;, Evens(10)));
+Func&lt;int, int, int&gt; add = (a, b) =&gt; a + b;
+Action&lt;string&gt; say = s =&gt; Console.WriteLine(&quot;&gt;&gt; &quot; + s);
+Predicate&lt;int&gt; isOdd = n =&gt; n % 2 == 1;
+say(&quot;sum &quot; + add(2, 3) + &quot; &quot; + isOdd(3));
+int counter = 0;
+Action tick = () =&gt; counter++;
+tick(); tick();
+Console.WriteLine(counter);
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>0 2 4 6 8 10
+&gt;&gt; sum 5 True
+2
+</code></pre>
+
+<h3 id="t-misc">14. Math, random and time</h3>
+<pre class="ex"><code>Console.WriteLine(Math.Sqrt(16) + &quot; &quot; + Math.Pow(2, 10) + &quot; &quot; + Math.Round(2.5) + &quot; &quot; + Math.Round(3.567, 2) + &quot; &quot; + Math.Floor(-1.5));
+var r = new Random(42);
+Console.WriteLine(r.Next(100) + &quot; &quot; + r.Next(100));
+var sw = System.Diagnostics.Stopwatch.StartNew();
+Console.WriteLine(sw.ElapsedMilliseconds &gt;= 0);
+Console.WriteLine(DateTime.Now.Year &gt; 2000);
+Console.WriteLine(TimeSpan.FromSeconds(3725));
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>4 1024 2 3.57 -2
+66 14
+True
+True
+01:02:05
+</code></pre>
+
+
+<h2 id="library">Library reference</h2>
+<h3>Available</h3>
+<table>
+<tr><th>Area</th><th>What works</th></tr>
+<tr><td><code>Console</code></td><td><code>Write</code>, <code>WriteLine</code> (all overloads, format strings), <code>ReadLine</code>, <code>Read</code>, <code>ReadKey</code> (reads one input character), <code>Error.WriteLine</code>, <code>Out</code>, <code>In.ReadToEnd</code>; colour, cursor and title calls are accepted and ignored</td></tr>
+<tr><td><code>string</code></td><td><code>Length</code>, indexer, <code>Substring</code>, <code>IndexOf</code>, <code>LastIndexOf</code>, <code>IndexOfAny</code>, <code>Contains</code>, <code>StartsWith</code>, <code>EndsWith</code>, <code>ToUpper</code>, <code>ToLower</code>, <code>Trim</code>, <code>TrimStart</code>, <code>TrimEnd</code>, <code>Split</code>, <code>Replace</code>, <code>Insert</code>, <code>Remove</code>, <code>PadLeft</code>, <code>PadRight</code>, <code>ToCharArray</code>, <code>CompareTo</code>, <code>Equals</code>, <code>string.Join</code>, <code>Format</code>, <code>Concat</code>, <code>IsNullOrEmpty</code>, <code>IsNullOrWhiteSpace</code>, <code>Compare</code>, <code>new string(c, n)</code>, interpolation with alignment and format, verbatim <code>@""</code> and raw <code>"""</code> strings, ranges <code>s[1..3]</code></td></tr>
+<tr><td>Formatting</td><td><code>D</code> <code>F</code> <code>N</code> <code>P</code> <code>E</code> <code>G</code> <code>X</code> <code>C</code> and custom patterns (<code>0</code>, <code>#</code>, <code>,</code>, <code>.</code>, <code>%</code>), composite <code>{0,5:F2}</code>, a few <code>DateTime</code> patterns</td></tr>
+<tr><td><code>char</code></td><td><code>IsDigit</code>, <code>IsLetter</code>, <code>IsLetterOrDigit</code>, <code>IsUpper</code>, <code>IsLower</code>, <code>IsWhiteSpace</code>, <code>IsPunctuation</code>, <code>ToUpper</code>, <code>ToLower</code>, <code>GetNumericValue</code>, arithmetic with <code>int</code></td></tr>
+<tr><td>Numbers</td><td><code>int.Parse</code>, <code>TryParse</code> (and the same for <code>long</code>, <code>double</code>, <code>bool</code>...), <code>MaxValue</code>, <code>MinValue</code>, <code>Convert.ToInt32</code> / <code>ToString</code> / <code>ToDouble</code> ..., <code>BigInteger</code></td></tr>
+<tr><td><code>Math</code></td><td><code>Abs</code>, <code>Max</code>, <code>Min</code>, <code>Pow</code>, <code>Sqrt</code>, <code>Cbrt</code>, <code>Floor</code>, <code>Ceiling</code>, <code>Round</code> (banker's rounding, digits, mode), <code>Truncate</code>, <code>Sign</code>, <code>Clamp</code>, <code>Log</code>, <code>Log10</code>, <code>Log2</code>, <code>Exp</code>, trig functions, <code>PI</code>, <code>E</code></td></tr>
+<tr><td>Collections</td><td><code>T[]</code> (1-D, rectangular <code>[,]</code>, jagged), <code>List&lt;T&gt;</code>, <code>Dictionary</code>, <code>HashSet</code>, <code>SortedDictionary</code>, <code>SortedList</code>, <code>SortedSet</code>, <code>Queue</code>, <code>Stack</code>, <code>LinkedList</code>, <code>PriorityQueue</code> (same heap order as .NET), <code>KeyValuePair</code>, tuples, <code>Array.Sort/Reverse/Copy/Fill/IndexOf/Resize/BinarySearch</code>, <code>List.Sort/Reverse/Find/FindAll/RemoveAll/BinarySearch/GetRange/ConvertAll</code>...</td></tr>
+<tr><td>LINQ</td><td><code>Where</code>, <code>Select</code>, <code>SelectMany</code>, <code>OrderBy</code>, <code>OrderByDescending</code>, <code>ThenBy</code>, <code>GroupBy</code>, <code>Join</code>, <code>Zip</code>, <code>Distinct</code>, <code>Union</code>, <code>Intersect</code>, <code>Except</code>, <code>Concat</code>, <code>Take</code>, <code>Skip</code>, <code>TakeWhile</code>, <code>SkipWhile</code>, <code>First</code>, <code>Last</code>, <code>Single</code> (+ <code>OrDefault</code>), <code>Any</code>, <code>All</code>, <code>Count</code>, <code>Sum</code>, <code>Min</code>, <code>Max</code>, <code>Average</code>, <code>MinBy</code>, <code>MaxBy</code>, <code>Aggregate</code>, <code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>ToHashSet</code>, <code>Reverse</code>, <code>Chunk</code>, <code>Cast</code>, <code>OfType</code>, <code>Enumerable.Range/Repeat/Empty</code>, query syntax (<code>from/where/orderby/select/group by</code>)</td></tr>
+<tr><td>Other types</td><td><code>StringBuilder</code>, <code>Random</code> (seeded sequences match .NET), <code>Stopwatch</code>, <code>DateTime</code>, <code>TimeSpan</code>, <code>Guid</code>, <code>Lazy&lt;T&gt;</code>, <code>Regex</code> (<code>IsMatch</code>, <code>Match</code>, <code>Matches</code>, <code>Replace</code>, <code>Split</code>), <code>Enum.Parse/GetValues/GetNames</code>, <code>Environment.Exit</code></td></tr>
+<tr><td>Language</td><td>classes, structs, interfaces, abstract/virtual/override/sealed, static members, properties (auto, init, expression-bodied), indexers, operator overloading, user conversions, records (<code>with</code>, deconstruction), enums (<code>[Flags]</code> too), generics with <code>where</code> constraints, extension methods, delegates, lambdas, local functions, <code>yield</code>, tuples and deconstruction, <code>is</code>/<code>switch</code> patterns (type, constant, relational, property, positional, <code>and/or/not</code>, <code>when</code>), switch expressions, nullable types, <code>?.</code> <code>??</code> <code>??=</code>, ranges and <code>^</code>, <code>ref</code>/<code>out</code>/<code>in</code>, optional and named arguments, <code>params</code>, <code>using</code> statements, <code>try/catch/finally</code> with <code>when</code>, <code>async</code>/<code>await</code> (run synchronously), anonymous types, object and collection initializers, <code>dynamic</code> (basic)</td></tr>
+</table>
+
+<h3>Not available</h3>
+<table>
+<tr><th>Not available</th><th>What happens</th></tr>
+<tr><td>Files, network, processes, reflection, <code>unsafe</code> code and pointers, P/Invoke</td><td>compile error or empty stub (<code>File.Exists</code> is always <code>false</code>)</td></tr>
+<tr><td>Real threads and parallelism: <code>Thread</code>, <code>Task</code>, <code>Parallel</code>, <code>lock</code></td><td>they run one after another on the same thread; <code>Task.Delay</code> and <code>Thread.Sleep</code> return at once</td></tr>
+<tr><td><code>goto</code> and labels, query clauses <code>let</code> / <code>join</code> / several <code>from</code>, <code>+=</code> / <code>-=</code> on delegates and <code>event</code>s</td><td>compile error</td></tr>
+<tr><td><code>checked</code> overflow exceptions, <code>Span&lt;T&gt;</code> and <code>stackalloc</code>, <code>System.Text.Json</code>, <code>HttpClient</code>, <code>CultureInfo</code> (en-US style formatting is always used)</td><td>missing or ignored</td></tr>
+</table>
+
+<h2 id="unsupported">Known differences from .NET</h2>
+<ul>
+<li>LINQ results on arrays and lists are computed immediately instead of lazily. Sequences made with <code>yield</code> are lazy, so <code>Fib().Take(10)</code> on an infinite generator works.</li>
+<li><code>decimal</code> is a double rounded to 15 significant digits, so very long decimals are not exact and <code>1.50m</code> prints <code>1.5</code>.</li>
+<li><code>Dictionary.Keys</code> and <code>Values</code> are copies, not live views. Sorting is stable, while <code>List.Sort</code> in .NET is not.</li>
+<li>A <code>char</code> stored in an <code>object</code> cannot be told apart from a one-letter string.</li>
+<li>String comparison and sorting use English-language ordering (like .NET); <code>StringComparison.Ordinal</code> compares code units.</li>
+<li><code>GetHashCode</code> gives different numbers than .NET.</li>
+<li>No stack traces. A stack overflow ends the program with <code>Stack overflow.</code> and cannot be caught.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Output is limited to 400 KB. A program that runs forever can be ended with <b>Stop</b>.</li>
+<li><code>int</code> and smaller integer types wrap exactly; <code>long</code> and <code>ulong</code> are exact 64-bit values (BigInt), so heavy <code>long</code> loops are slower than <code>int</code> loops.</li>
+<li><code>float</code> keeps 32-bit precision; printing uses the shortest text that reads back as the same <code>float</code>.</li>
+<li>Deep recursion is limited by the browser (usually tens of thousands of calls).</li>
+</ul>
+
+<h2 id="errors">Errors</h2>
+<p>Compile errors appear in red as <code>Program.cs(line): error CSxxxx: message</code>, using the same CS numbers as the real compiler for the common cases (undefined names, wrong types, wrong argument counts, unassignable values). Only the first error is shown. Errors at run time print <code>Unhandled exception. System.X: message</code> and end with exit code 134; <code>Environment.Exit(n)</code> and the value returned from <code>int Main</code> set the exit code shown under the console.</p>
+
+<h2 id="files">Files</h2>
+<ul>
+<li><code>index.html</code>, <code>style.css</code>, <code>app.js</code> - the page.</li>
+<li><code>worker.js</code> - runs your program in a background thread so the page stays responsive.</li>
+<li><code>cc.js</code> - the compiler and runtime, generated from <code>src/*.js</code> by <code>build.sh</code>.</li>
+<li><code>documentation.html</code> - this page. Keep all files in one folder and open <code>index.html</code> in a browser. A local web server is best; if the browser blocks workers on <code>file://</code>, the page falls back to running on the main thread.</li>
+</ul>
+</main>
+</body></html>
